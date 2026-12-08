@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14213d">
+  <meta name="description" content="SmartFinance - Manage your personal finances, transactions, budgets and savings.">
+
+  <title>SmartFinance | Personal Finance Manager</title>
+
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">◈ <span>SmartFinance</span></div>
+    <div id="userArea"></div>
+  </header>
+
+  <main class="container">
+
+    <!-- AUTHENTICATION -->
+    <section id="auth" class="auth card">
+      <div class="auth-brand">◈ SmartFinance</div>
+
+      <h1>Take control of your money.</h1>
+      <p class="muted">
+        Track income, manage expenses and make smarter financial decisions.
+      </p>
+
+      <div class="tabs">
+        <button type="button" onclick="showAuth('login')">Login</button>
+        <button type="button" onclick="showAuth('register')">Register</button>
+      </div>
+
+      <div id="authMessage" class="message"></div>
+
+      <form id="authForm">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          placeholder="Enter your username"
+          minlength="3"
+          required
+          autocomplete="username"
+        >
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          minlength="8"
+          required
+          autocomplete="current-password"
+        >
+
+        <button type="submit" class="primary" id="authSubmit">
+          Login
+        </button>
+      </form>
+
+      <p class="muted auth-footer">
+        Smart money decisions start here.
+      </p>
+    </section>
+
+    <!-- MAIN APPLICATION -->
+    <section id="app" hidden>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-title">MAIN MENU</div>
+
+        <nav>
+          <button type="button" class="active" data-view="dashboard">
+            ◈ Overview
+          </button>
+
+          <button type="button" data-view="transactions">
+            ↔ Transactions
+          </button>
+
+          <button type="button" data-view="budgets">
+            ▤ Budgets
+          </button>
+
+          <button type="button" data-view="analytics">
+            ▥ Analytics
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          PERSONAL FINANCE MANAGER
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <div class="main-content">
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="view">
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR FINANCES</p>
+              <h1>Financial Overview</h1>
+              <p class="muted">
+                Here's a summary of your financial activity.
+              </p>
+            </div>
+          </div>
+
+          <div class="cards">
+
+            <div class="metric income-card">
+              <span>Total Income</span>
+              <strong id="income">0</strong>
+              <small>Money received</small>
+            </div>
+
+            <div class="metric expense-card">
+              <span>Total Expenses</span>
+              <strong id="expenses">0</strong>
+              <small>Money spent</small>
+            </div>
+
+            <div class="metric balance-card">
+              <span>Net Balance</span>
+              <strong id="balance">0</strong>
+              <small>Current balance</small>
+            </div>
+
+            <div class="metric savings-card">
+              <span>Savings</span>
+              <strong id="savings">0</strong>
+              <small>Savings summary</small>
+            </div>
+
+          </div>
+
+          <div class="card chart-card">
+            <div class="section-heading">
+              <div>
+                <h2>Spending by Category</h2>
+                <p class="muted">
+                  Understand where your money goes.
+                </p>
+              </div>
+            </div>
+
+            <canvas id="spendChart"></canvas>
+          </div>
+
+        </div>
+
+        <!-- TRANSACTIONS -->
+        <div id="transactions" class="view" hidden>
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">MONEY ACTIVITY</p>
+              <h1>Transactions</h1>
+              <p class="muted">
+                Record and manage your income and expenses.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Add Transaction</h2>
+            <p class="muted">
+              Enter your transaction details below.
+            </p>
+
+            <form id="txForm" class="formgrid">
+
+              <select id="txType" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+
+              <input
+                id="txAmount"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Amount"
+                required
+              >
+
+              <input
+                id="txDate"
+                type="date"
+                required
+              >
+
+              <select id="txCategory">
+                <option value="">No category</option>
+              </select>
+
+              <input
+                id="txDescription"
+                type="text"
+                placeholder="Description"
+              >
+
+              <button type="submit" class="primary">
+                + Add Transaction
+              </button>
+
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="row section-heading">
+              <div>
+                <h2>Transaction History</h2>
+                <p class="muted">
+                  Review your recorded transactions.
+                </p>
+              </div>
+
+              <a
+                class="buttonlink"
+                href="/api/export.csv"
+                onclick="return exportReport(event)"
+              >
+                ↓ Export CSV
+              </a>
+            </div>
+
+            <div id="txList"></div>
+          </div>
+
+        </div>
+
+        <!-- BUDGETS -->
+        <div id="budgets" class="view" hidden>
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">PLAN YOUR SPENDING</p>
+              <h1>Budgets</h1>
+              <p class="muted">
+                Set spending limits and manage your financial goals.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Create a Budget</h2>
+            <p class="muted">
+              Set a budget for a period or category.
+            </p>
+
+            <form id="budgetForm" class="formgrid">
+
+              <select id="budgetPeriod" required>
+                <option value="monthly">Monthly</option>
+                <option value="weekly">Weekly</option>
+              </select>
+
+              <input
+                id="budgetAmount"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Budget amount"
+                required
+              >
+
+              <select id="budgetCategory">
+                <option value="">Overall budget</option>
+              </select>
+
+              <input
+                id="savingsTarget"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="Optional savings target"
+              >
+
+              <button type="submit" class="primary">
+                + Save Budget
+              </button>
+
+            </form>
+          </div>
+
+          <div id="budgetList"></div>
+
+        </div>
+
+        <!-- ANALYTICS -->
+        <div id="analytics" class="view" hidden>
+
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">FINANCIAL INSIGHTS</p>
+              <h1>Analytics & Reports</h1>
+              <p class="muted">
+                Explore your financial performance and spending patterns.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="analyticsContent"></div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JAVASCRIPT -->
+  <script src="/js/app.js"></script>
+
+</body>
+</html>
